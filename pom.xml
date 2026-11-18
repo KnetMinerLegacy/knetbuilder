@@ -65,7 +65,7 @@
 		 
 		 <springframework.version>7.0.9</springframework.version>		 
 						
-		 <lucene.version>6.6.0</lucene.version>
+		 <lucene.version>7.1.0</lucene.version>
 			
 		 <!-- Used by neo4j-related components -->
 		 <rdf2neo.version>7.0.2-SNAPSHOT</rdf2neo.version>  
