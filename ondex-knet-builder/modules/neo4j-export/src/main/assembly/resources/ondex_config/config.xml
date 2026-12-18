@@ -184,5 +184,34 @@
 		</constructor-arg>
 	
 	</bean>
+
+	<!--  
+		Some general config.
+
+		This is commented here, since we keep the defaults. Uncomment and tweak if you want your own
+		settings.
+	-->
+	<!--	
+	<bean id = "neo4jGeneralConfig" 
+		class = "uk.ac.rothamsted.kg.rdf2pg.neo4j.load.Neo4jGeneralConfig"
+		primary = "true"
+	>
+		<!- - 
+			These 3 are used to deal with possibly-long properties like altNames,
+		  see uk.ac.rothamsted.kg.rdf2pg.pgmaker.GeneralConfig for details
+		- ->
+
+		<!- - How much a string can be long, or how many chars can a string list can have at most - -> 
+		<property name = "maxStringLength" value = "50" />
+		<!- - The biggest size for a list property (we always treat them as sets, that's why this name) - ->
+		<property name = "maxSetSize" value = "20" />
+		<!- - 
+		  What to do when the above limits are violated. 
+			By default, it tries to truncate, it ignores a value if it can't.
+			You might want  
+		- ->
+		<property name = "bigValueMode" value = "TRUNCATE_OR_IGNORE" />
+	</bean>
+	-->
 		
 </beans>
