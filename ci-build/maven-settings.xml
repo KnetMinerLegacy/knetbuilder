@@ -6,14 +6,14 @@
   <servers>
     
     <server>
-			<id>knetminer-rres-repo</id>
+			<id>knetminer-ondex</id>
 			<!-- This is to be set in your OS or CI system -->
       <username>${env.KNET_REPO_USER}</username>
       <password>${env.KNET_REPO_PASSWORD}</password>
 	  </server>
 
     <server>
-			<id>knetminer-rres-repo-snapshots</id>
+			<id>knetminer-ondex-snapshots</id>
       <username>${env.KNET_REPO_USER}</username>
       <password>${env.KNET_REPO_PASSWORD}</password>
 	  </server>

@@ -68,7 +68,7 @@
 		 <lucene.version>6.6.0</lucene.version>
 			
 		 <!-- Used by neo4j-related components -->
-		 <rdf2neo.version>7.0.2-SNAPSHOT</rdf2neo.version>  
+		 <rdf2neo.version>7.1</rdf2neo.version>  
 			
 		 <slf4j.version>2.0.9</slf4j.version>
 			
@@ -313,30 +313,23 @@
 		<distributionManagement>
 
 			<repository>
-				<id>knetminer-rres-repo</id>
-				<name>Rothamsted Maven Repo</name>
-				<url>https://knetminer.rothamsted.ac.uk/artifactory/repository/maven-public/</url>
+				<id>knetminer-ondex</id>
+				<name>KnetMiner Legacy Repo for Ondex</name>
+				<url>https://artifactory.knetminer.com/ondex</url>
 			</repository>
 			<snapshotRepository>
-				<id>knetminer-rres-repo-snapshots</id>
-				<name>Rothamsted Maven Repo</name>
-				<url>https://knetminer.rothamsted.ac.uk/artifactory/repository/maven-snapshots/</url>
+				<id>knetminer-ondex-snapshots</id>
+				<name>KnetMiner Legacy Repo for Ondex (Snapshots)</name>
+				<url>https://artifactory.knetminer.com/ondex</url>
 			</snapshotRepository>
 		
 		</distributionManagement>
 
 	 <repositories>
-			<repository>
-				<id>knetminer-repo</id>
-				<name>Rothamsted Maven Repo</name>
-				<url>https://knetminer.rothamsted.ac.uk/artifactory/repository/maven-public/</url>
-			  <snapshots><enabled>true</enabled></snapshots>
-			  <releases><enabled>true</enabled></releases>
-			</repository>
 
 			<repository>
 				<!-- For reading only-->
-				<id>knetminer-nova-repo</id>
+				<id>knetminer-pub</id>
 				<name>KnetMiner Nova Repo</name>
 				<url>https://artifactory.knetminer.com/public</url>
 			  <snapshots><enabled>true</enabled></snapshots>
