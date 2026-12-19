@@ -22,7 +22,7 @@ function stage_build_setup_local
 	export MAVEN_BUILD_ARGS="$MAVEN_BUILD_ARGS --no-transfer-progress"
 	# DEBUG, deploys the top POM only, which is hugely faster and good to test the CI scripts.
 	# uncomment when necessary
-	export MAVEN_BUILD_ARGS="$MAVEN_BUILD_ARGS -N"
+	# export MAVEN_BUILD_ARGS="$MAVEN_BUILD_ARGS -N"
 	
 	# Note: -Xms1G has problems with Neo4j 4.3
 	export JAVA_TOOL_OPTIONS="-Xmx4G -Dsun.net.client.defaultConnectTimeout=600000 -Dsun.net.client.defaultReadTimeout=600000"
@@ -69,7 +69,8 @@ function update_download_page
 
 	. "$my_dir/download-page-utils/download-page-utils.sh"
 
-	url_base="https://artifactory.knetminer.com/#/public"
+	# It's available on /public too, but might be an outdated cache
+	url_base="https://artifactory.knetminer.com/#/ondex"
 	template_path="$my_dir/Downloads-template.md"
 	apps_group="net.sourceforge.ondex.apps"
 	modules_group="net.sourceforge.ondex.modules"
