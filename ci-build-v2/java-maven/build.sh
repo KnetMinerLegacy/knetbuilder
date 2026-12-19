@@ -20,8 +20,9 @@ function stage_build_setup_local
 	stage_build_setup
 
 	export MAVEN_BUILD_ARGS="$MAVEN_BUILD_ARGS --no-transfer-progress"
-	# DEBUG, deploys the top POM only. TODO: comment when necessary
-	export MAVEN_BUILD_ARGS="$MAVEN_BUILD_ARGS -N"
+	# DEBUG, deploys the top POM only, which is hugely faster and good to test the CI scripts.
+	# uncomment when necessary
+	# export MAVEN_BUILD_ARGS="$MAVEN_BUILD_ARGS -N"
 	
 	# Note: -Xms1G has problems with Neo4j 4.3
 	export JAVA_TOOL_OPTIONS="-Xmx4G -Dsun.net.client.defaultConnectTimeout=600000 -Dsun.net.client.defaultReadTimeout=600000"
