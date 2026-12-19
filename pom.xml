@@ -328,9 +328,8 @@
 	 <repositories>
 
 			<repository>
-				<!-- For reading only-->
-				<id>knetminer-pub</id>
-				<name>KnetMiner Nova Repo</name>
+				<id>knetminer-public</id>
+				<name>KnetMiner Public Repo</name>
 				<url>https://artifactory.knetminer.com/public</url>
 			  <snapshots><enabled>true</enabled></snapshots>
 			  <releases><enabled>true</enabled></releases>
