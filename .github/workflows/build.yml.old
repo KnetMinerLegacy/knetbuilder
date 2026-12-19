@@ -1,0 +1,69 @@
+name: Standard Build
+
+on:
+  schedule:
+  #  m h d M wd(MON-SUN), times are in UTC
+  - cron: "0 10 * * *"
+  
+  workflow_dispatch:
+    inputs:
+      # These can be set when the build is invoked manually, from GH Actions.
+      #
+      # Set BOTH when you want to trigger a new release. The build script will 
+      # switch Maven to the new release, deploy, tag git, move Maven to the new snapshot
+      #
+      NEW_RELEASE_VER:
+        description: "New Release Version"
+        type: string
+        required: false
+      NEW_SNAPSHOT_VER:
+        type: string
+        description: "New Snapshot Version"
+        required: false
+    
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up JDK
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'temurin'
+        java-version: 25
+        settings-path: ${{ github.workspace }} # location for the settings.xml file
+  
+    - name: Cache Maven packages
+      uses: actions/cache@v3
+      with:
+        path: ~/.m2
+        # When you want to invalidate the cache, just increase the vX suffix in the next two lines. 
+        key: ${{ runner.os }}-m2-v6-${{ hashFiles('**/pom.xml') }}
+        restore-keys: ${{ runner.os }}-m2-v6
+
+    - name: Build
+      env:
+        KNET_REPO_USER: ${{secrets.KNET_REPO_USER}}
+        KNET_REPO_PASSWORD: ${{secrets.KNET_REPO_PASSWORD}}
+        GIT_USER: ${{secrets.GIT_USER}}
+        GIT_PASSWORD: ${{github.token}}
+        GIT_USER_EMAIL: ${{secrets.GIT_USER_EMAIL}}
+        NEW_RELEASE_VER: ${{github.event.inputs.NEW_RELEASE_VER}}
+        NEW_SNAPSHOT_VER: ${{github.event.inputs.NEW_SNAPSHOT_VER}}
+        CI_TRIGGERING_EVENT: ${{github.event_name}}
+        # If you use on: schedule:, this will tell build.sh how often you try to trigger a build
+        # It uses it to know if there are git changes since the last scheduled build
+        CI_SCHEDULE_PERIOD: 24 # hours
+        KNET_JENKINS_USER: ${{secrets.KNET_JENKINS_USER}}
+        KNET_JENKINS_TOKEN: ${{secrets.KNET_JENKINS_TOKEN}}
+        CI_SLACK_API_NOTIFICATION_URL: ${{secrets.CI_SLACK_API_NOTIFICATION_URL}}
+               
+      run: |
+        mkdir -p ci-build
+        export CI_DIR_URL="https://raw.githubusercontent.com/Rothamsted/knetminer-common/master/ci-build"
+        wget "$CI_DIR_URL/install.sh" -O ci-build/install.sh
+        bash ./ci-build/install.sh
+        bash ./ci-build/build.sh

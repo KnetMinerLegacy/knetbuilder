@@ -1,69 +1,89 @@
 name: Standard Build
 
 on:
+  # This is a large, time and resource-consuming codebase, so we use a schedule instead of push.
+  # build.sh uses CI_SCHEDULE_PERIOD to decide if there have been changes recently that actually
+  # need a rebuild.
   schedule:
   #  m h d M wd(MON-SUN), times are in UTC
   - cron: "0 10 * * *"
-  
+
   workflow_dispatch:
     inputs:
-      # These can be set when the build is invoked manually, from GH Actions.
+      # These are available when you trigger a workflow, as parameters.
       #
-      # Set BOTH when you want to trigger a new release. The build script will 
-      # switch Maven to the new release, deploy, tag git, move Maven to the new snapshot
-      #
+      # Set BOTH when you want to trigger a new release. The build script will 
+      # switch Maven to the new release, deploy, tag git, move Maven to the new snapshot
       NEW_RELEASE_VER:
         description: "New Release Version"
-        type: string
         required: false
-      NEW_SNAPSHOT_VER:
         type: string
+      NEW_SNAPSHOT_VER:
         description: "New Snapshot Version"
         required: false
-    
+        type: string
+      IS_LATEST_RELEASE:
+        description: "When releasing, tells if it's a github latest release. Ignored otherwise."
+        required: false
+        default: true
+        type: boolean        
+      IS_PRE_RELEASE:
+        description: "When releasing, tells if it's a github pre-release. Ignored otherwise."
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  # Needed to push and when the repo belongs to an organisation.
+  contents: write
+
+
 jobs:
   build:
 
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-
+    - name: Code checkout
+      uses: actions/checkout@v7
+      
     - name: Set up JDK
-      uses: actions/setup-java@v3
+      uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: 25
         settings-path: ${{ github.workspace }} # location for the settings.xml file
-  
-    - name: Cache Maven packages
-      uses: actions/cache@v3
-      with:
-        path: ~/.m2
-        # When you want to invalidate the cache, just increase the vX suffix in the next two lines. 
-        key: ${{ runner.os }}-m2-v6-${{ hashFiles('**/pom.xml') }}
-        restore-keys: ${{ runner.os }}-m2-v6
+        # Caches ~/.m2/repository, keyed on the pom.xml files
+        cache: maven
+
+    # See the knetminer-ci documentation for details
+    - name: Forward secrets to env vars
+      env:
+        _SECRETS_JS_STR: ${{ toJSON(secrets) }}
+      run: |
+        echo "$_SECRETS_JS_STR" | jq -r 'to_entries[] | "\(.key)<<EOF\n\(.value)\nEOF"' >> $GITHUB_ENV    
 
     - name: Build
       env:
-        KNET_REPO_USER: ${{secrets.KNET_REPO_USER}}
-        KNET_REPO_PASSWORD: ${{secrets.KNET_REPO_PASSWORD}}
-        GIT_USER: ${{secrets.GIT_USER}}
+        # Parameters to trigger a new release (see above)
+        CI_NEW_RELEASE_VER: ${{github.event.inputs.NEW_RELEASE_VER}}
+        CI_NEW_SNAPSHOT_VER: ${{github.event.inputs.NEW_SNAPSHOT_VER}}
+        CI_IS_LATEST_RELEASE: ${{github.event.inputs.IS_LATEST_RELEASE}}
+        CI_IS_PRE_RELEASE: ${{github.event.inputs.IS_PRE_RELEASE}}
+
+        # These are usually auto-provided by GHA and you shouldn't need to change them
+        GIT_USER: ${{github.actor}}
         GIT_PASSWORD: ${{github.token}}
-        GIT_USER_EMAIL: ${{secrets.GIT_USER_EMAIL}}
-        NEW_RELEASE_VER: ${{github.event.inputs.NEW_RELEASE_VER}}
-        NEW_SNAPSHOT_VER: ${{github.event.inputs.NEW_SNAPSHOT_VER}}
+        GH_TOKEN: ${{github.token}}
+
+        # What started this WF, as per GHA documentation. Scripts might use this to decide what
+        # todo, eg, if a build was triggered by a push or a schedule.
         CI_TRIGGERING_EVENT: ${{github.event_name}}
-        # If you use on: schedule:, this will tell build.sh how often you try to trigger a build
+        # With on: schedule:, this tells build.sh how often you try to trigger a build.
         # It uses it to know if there are git changes since the last scheduled build
-        CI_SCHEDULE_PERIOD: 24 # hours
-        KNET_JENKINS_USER: ${{secrets.KNET_JENKINS_USER}}
-        KNET_JENKINS_TOKEN: ${{secrets.KNET_JENKINS_TOKEN}}
-        CI_SLACK_API_NOTIFICATION_URL: ${{secrets.CI_SLACK_API_NOTIFICATION_URL}}
-               
-      run: |
-        mkdir -p ci-build
-        export CI_DIR_URL="https://raw.githubusercontent.com/Rothamsted/knetminer-common/master/ci-build"
-        wget "$CI_DIR_URL/install.sh" -O ci-build/install.sh
-        bash ./ci-build/install.sh
-        bash ./ci-build/build.sh
+        CI_SCHEDULE_PERIOD: 24 # hours
+        
+      # We reuse the general CI scripts in knetminer-ci, see https://github.com/KnetMiner/knetminer-ci
+      # As per documentation, the framework client defines this script in the desired flavour directory,
+      # the script downloads/runs the installation script and then starts the build.
+      run: ci-build-v2/java-maven/build.sh
